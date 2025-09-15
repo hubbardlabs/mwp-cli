@@ -54,10 +54,37 @@ export function createApiClient(cookies) {
     getUserMe: () => request('get', '/v1/user/me'),
     getUserClients: () => request('get', '/v1/user/me/clients'),
     getUserStaticDashboard: () => request('get', '/v1/user/me/static-dashboard'),
+    getUserBackupInfo: () => request('get', '/v1/user/me/backup'),
+    getUserSavedCodeSnippets: () => request('get', '/v1/user/me/saved-code-snippets'),
+    getUserBundles: () => request('get', '/v1/user/me/bundles'),
+    getUserToolActivation: () => request('get', '/v1/user/me/tool-activation'),
+    getUserCloneTemplates: () => request('get', '/v1/user/me/clone-templates'),
+    getUserSyncRequest: (syncRequestId) => request('get', `/v1/user/me/sync-request/${syncRequestId}`),
+    pollUserEvents: (lastEventId) => request('get', `/v1/user/me/poll?lastEventId=${lastEventId}`),
+
+    // Client endpoints
+    getClientReportSettings: (clientId) => request('get', `/v1/client/${clientId}/client-report-settings`),
 
     // Site endpoints
     getSiteDetails: (siteId) => request('get', `/v1/site/${siteId}`),
     syncSite: (siteId) => request('post', `/v1/site/${siteId}/sync`),
     getSiteBackupDates: (siteId) => request('get', `/v1/site/${siteId}/backup-dates`),
+    getSites: () => request('get', '/v1/sites'),
+    getSiteSecurityScans: (siteId, page = 1, perPage = 50) => request('get', `/v1/site/${siteId}/security-scans?page=${page}&perPage=${perPage}`),
+    getSitePerformanceScans: (siteId, page = 1, perPage = 50) => request('get', `/v1/site/${siteId}/performance-scan?page=${page}&perPage=${perPage}`),
+    getSiteMaintenanceStatus: (siteId) => request('get', `/v1/site/${siteId}/maintenance`),
+    getSiteServerInfo: (siteId) => request('get', `/v1/site/${siteId}/server`),
+    getSiteClientReports: (siteId, limit = 10, page = 1) => request('get', `/v1/site/${siteId}/client-report?limit=${limit}&page=${page}`),
+    getSiteSecurityScanDetail: (siteId, scanId, s3_link_param = null) => {
+      let endpoint = `/v1/site/${siteId}/security-scans/${scanId}`;
+      if (s3_link_param) {
+        endpoint += `?s3_link=${encodeURIComponent(s3_link_param)}`;
+      }
+      return request('get', endpoint);
+    },
+    updateSiteLastUsedAtManagewp: (siteId) => request('post', `/v2/site/${siteId}/last-used-at/managewp`),
+    listSiteFiles: (siteId, data = {}) => request('post', `/v1/site/${siteId}/list-files`, data),
+    getSiteBackupsForDate: (siteId, year, month, day) => request('get', `/v1/site/${siteId}/backups?day=${day}&month=${month}&year=${year}`),
+    listSiteTables: (siteId) => request('get', `/v1/site/${siteId}/list-tables`),
   };
 }

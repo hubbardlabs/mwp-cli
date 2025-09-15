@@ -78,6 +78,16 @@ user
   });
   
 user
+  .command('static-dashboard')
+  .description('Get the static dashboard for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserStaticDashboard();
+    printResponse(data);
+  });
+  
+user
   .command('clients')
   .description("Get the current user's clients.")
   .action(async () => {
@@ -86,7 +96,90 @@ user
     const data = await api.getUserClients();
     printResponse(data);
   });
-  
+
+user
+  .command('backup-info')
+  .description('Get backup settings/info for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserBackupInfo();
+    printResponse(data);
+  });
+
+user
+  .command('saved-code-snippets')
+  .description('Get saved code snippets for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserSavedCodeSnippets();
+    printResponse(data);
+  });
+
+user
+  .command('bundles')
+  .description('Get bundles for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserBundles();
+    printResponse(data);
+  });
+
+user
+  .command('tool-activation')
+  .description('Get tool activation info for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserToolActivation();
+    printResponse(data);
+  });
+
+user
+  .command('clone-templates')
+  .description('Get clone templates for the current user.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserCloneTemplates();
+    printResponse(data);
+  });
+
+user
+  .command('sync-request <sync_request_id>')
+  .description('Get details of a specific sync request for the current user.')
+  .action(async (sync_request_id) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getUserSyncRequest(sync_request_id);
+    printResponse(data);
+  });
+
+user
+  .command('poll-events <last_event_id>')
+  .description('Poll for user events.')
+  .action(async (last_event_id) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.pollUserEvents(last_event_id);
+    printResponse(data);
+  });
+
+// --- Client Command Group ---
+const client = program.command('client').description('Commands for specific clients.');
+
+client
+  .command('report-settings <client_id>')
+  .description('Get client report settings for a specific client.')
+  .action(async (client_id) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getClientReportSettings(client_id);
+    printResponse(data);
+  });
+
 // --- Site Command Group ---
 const site = program.command('site').description('Commands for specific sites.');
 
@@ -119,6 +212,124 @@ site
     const config = await loadConfig();
     const api = createApiClient(config.cookies);
     const data = await api.getSiteBackupDates(siteId);
+    printResponse(data);
+  });
+
+site
+  .command('list')
+  .description('Get a list of all sites.')
+  .action(async () => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSites();
+    printResponse(data);
+  });
+
+site
+  .command('security-scans <siteId>')
+  .description('Get security scans for a site.')
+  .option('-p, --page <page>', 'Page number', '1')
+  .option('--per-page <perPage>', 'Items per page', '50')
+  .action(async (siteId, options) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteSecurityScans(siteId, options.page, options.perPage);
+    printResponse(data);
+  });
+
+site
+  .command('performance-scans <siteId>')
+  .description('Get performance scans for a site.')
+  .option('-p, --page <page>', 'Page number', '1')
+  .option('--per-page <perPage>', 'Items per page', '50')
+  .action(async (siteId, options) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSitePerformanceScans(siteId, options.page, options.perPage);
+    printResponse(data);
+  });
+
+site
+  .command('maintenance-status <siteId>')
+  .description('Get maintenance status for a site.')
+  .action(async (siteId) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteMaintenanceStatus(siteId);
+    printResponse(data);
+  });
+
+site
+  .command('server-info <siteId>')
+  .description('Get server info for a site.')
+  .action(async (siteId) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteServerInfo(siteId);
+    printResponse(data);
+  });
+
+site
+  .command('client-reports <siteId>')
+  .description('Get client reports for a site.')
+  .option('-l, --limit <limit>', 'Number of reports to retrieve', '10')
+  .option('-p, --page <page>', 'Page number', '1')
+  .action(async (siteId, options) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteClientReports(siteId, options.limit, options.page);
+    printResponse(data);
+  });
+
+site
+  .command('security-scan-detail <siteId> <scanId>')
+  .description('Get details of a specific security scan for a site.')
+  .option('--s3-link <s3_link_param>', 'S3 link parameter')
+  .action(async (siteId, scanId, options) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteSecurityScanDetail(siteId, scanId, options.s3Link);
+    printResponse(data);
+  });
+
+site
+  .command('update-last-used <siteId>')
+  .description('Update the last used timestamp for a site in ManageWP.')
+  .action(async (siteId) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.updateSiteLastUsedAtManagewp(siteId);
+    printResponse(data);
+  });
+
+site
+  .command('list-files <siteId>')
+  .description('List files for a site.')
+  .option('--path <path>', 'Path to list files from')
+  .action(async (siteId, options) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.listSiteFiles(siteId, { path: options.path });
+    printResponse(data);
+  });
+
+site
+  .command('backups-for-date <siteId> <year> <month> <day>')
+  .description('Get backups for a site for a specific date.')
+  .action(async (siteId, year, month, day) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.getSiteBackupsForDate(siteId, year, month, day);
+    printResponse(data);
+  });
+
+site
+  .command('list-tables <siteId>')
+  .description('List tables for a site.')
+  .action(async (siteId) => {
+    const config = await loadConfig();
+    const api = createApiClient(config.cookies);
+    const data = await api.listSiteTables(siteId);
     printResponse(data);
   });
 
